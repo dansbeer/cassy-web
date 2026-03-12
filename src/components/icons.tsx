@@ -1,51 +1,51 @@
 export function BrandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-full w-full">
-      <path
-        d="M4 17.5h16M6.5 15V9.5M11.5 15V6.5M16.5 15V11"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="2"
-      />
-      <path
-        d="m4.5 12.5 5-4 3 2 7-5"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-      />
-    </svg>
-  )
+  return <img src="src/assets/logo-cassy-transparant.png" alt="Cassy Logo" />;
 }
 
 export function UserIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+    >
       <path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
       <path d="M5 20a7 7 0 0 1 14 0" strokeLinecap="round" />
     </svg>
-  )
+  );
 }
 
 export function InsightIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
       <path d="M12 4v8" strokeLinecap="round" />
       <path d="M9 9a3 3 0 1 1 6 0" />
       <path d="M7.5 14.5A5 5 0 0 1 12 12a5 5 0 0 1 4.5 2.5" />
       <path d="M12 20h.01" strokeLinecap="round" />
     </svg>
-  )
+  );
 }
 
 export function PlusIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
       <path d="M12 5v14M5 12h14" strokeLinecap="round" />
     </svg>
-  )
+  );
 }
 
 export function HomeTabIcon() {
@@ -60,7 +60,7 @@ export function HomeTabIcon() {
         strokeWidth="1.9"
       />
     </svg>
-  )
+  );
 }
 
 export function TransactionsTabIcon() {
@@ -84,7 +84,7 @@ export function TransactionsTabIcon() {
         strokeWidth="1.8"
       />
     </svg>
-  )
+  );
 }
 
 export function ReportsTabIcon() {
@@ -104,7 +104,7 @@ export function ReportsTabIcon() {
         strokeWidth="1.8"
       />
     </svg>
-  )
+  );
 }
 
 export function SettingsTabIcon() {
@@ -124,5 +124,5 @@ export function SettingsTabIcon() {
         strokeWidth="1.4"
       />
     </svg>
-  )
+  );
 }

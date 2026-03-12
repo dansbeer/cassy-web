@@ -1,4 +1,4 @@
-import { CassyApp } from './modules/cassy/CassyApp'
+import { CassyApp } from './CassyApp'
 
 function App() {
   return <CassyApp />

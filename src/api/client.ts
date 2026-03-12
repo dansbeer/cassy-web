@@ -1,6 +1,11 @@
 import type { LoginResult, ReportSummary, Transaction, User, Wallet } from './types'
 
-const DEFAULT_BASE_URL = 'http://localhost:3000'
+const DEFAULT_BASE_URL = ''
+const NO_AUTH_PATHS = new Set([
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/forgot_password',
+])
 
 export const API_BASE_URL = normalizeBaseUrl(
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? DEFAULT_BASE_URL,
@@ -10,6 +15,21 @@ type RequestOptions = {
   method?: string
   token?: string
   body?: unknown
+}
+
+let authToken: string | null = null
+
+export function setAuthToken(token: string | null) {
+  authToken = token
+}
+
+function shouldAttachToken(path: string): boolean {
+  for (const noAuthPath of NO_AUTH_PATHS) {
+    if (path.startsWith(noAuthPath)) {
+      return false
+    }
+  }
+  return true
 }
 
 function normalizeBaseUrl(value: string): string {
@@ -25,8 +45,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     'Content-Type': 'application/json',
   }
 
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`
+  if (shouldAttachToken(path)) {
+    const token = options.token ?? authToken
+    if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -70,9 +93,25 @@ function extractErrorMessage(payload: unknown): string | null {
 }
 
 export async function login(username: string, password: string): Promise<LoginResult> {
-  return request<LoginResult>('/api/auth/login', {
+  const result = await request<LoginResult>('/api/auth/login', {
     method: 'POST',
     body: { username, password },
+  })
+  setAuthToken(result.access_token)
+  return result
+}
+
+export type RegisterPayload = {
+  username: string
+  email: string
+  password: string
+  full_name: string
+}
+
+export async function register(payload: RegisterPayload): Promise<void> {
+  await request('/api/auth/register', {
+    method: 'POST',
+    body: payload,
   })
 }
 

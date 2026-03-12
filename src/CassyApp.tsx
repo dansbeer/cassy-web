@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 
 import {
   getMonthlyReport,
@@ -6,6 +7,8 @@ import {
   listTransactions,
   listWallets,
   login,
+  register,
+  setAuthToken,
 } from './api/client'
 import type {
   ReportSummary,
@@ -16,6 +19,7 @@ import type {
 import { BottomNav } from './components/BottomNav'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TransactionsPage } from './pages/TransactionsPage'
@@ -71,6 +75,8 @@ export function CassyApp() {
 
   const isSignedIn = session !== null
   const displayName = user?.full_name || user?.username || session?.username || 'there'
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const activityItems: Activity[] = transactions.map((transaction) => {
     const amountValue = Number(transaction.amount ?? 0)
@@ -105,6 +111,7 @@ export function CassyApp() {
 
   const handleSignOut = () => {
     localStorage.removeItem(STORAGE_KEY)
+    setAuthToken(null)
     setSession(null)
     setUser(null)
     setWallets([])
@@ -114,6 +121,7 @@ export function CassyApp() {
     setSyncError(null)
     setActiveTab('home')
     setFilter('all')
+    navigate('/', { replace: true })
   }
 
   const loadDashboardData = async (activeSession: Session) => {
@@ -164,10 +172,37 @@ export function CassyApp() {
       }
 
       localStorage.setItem(STORAGE_KEY, nextSession.token)
+      setAuthToken(nextSession.token)
       setSession(nextSession)
       await loadDashboardData(nextSession)
+      navigate('/', { replace: true })
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Login gagal'
+      setAuthError(message)
+    } finally {
+      setIsAuthLoading(false)
+    }
+  }
+
+  const handleRegister = async (payload: {
+    username: string
+    email: string
+    password: string
+    full_name: string
+  }) => {
+    if (!payload.username || !payload.email || !payload.password || !payload.full_name) {
+      setAuthError('Semua field wajib diisi.')
+      return
+    }
+
+    setIsAuthLoading(true)
+    setAuthError(null)
+
+    try {
+      await register(payload)
+      navigate('/', { replace: true })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Register gagal'
       setAuthError(message)
     } finally {
       setIsAuthLoading(false)
@@ -192,18 +227,44 @@ export function CassyApp() {
       username: payload.username,
     }
 
+    setAuthToken(nextSession.token)
     setSession(nextSession)
     void loadDashboardData(nextSession)
   }, [])
 
+  useEffect(() => {
+    if (isSignedIn && location.pathname === '/register') {
+      navigate('/', { replace: true })
+    }
+  }, [isSignedIn, location.pathname, navigate])
+
   const renderScreen = () => {
     if (!isSignedIn) {
       return (
-        <LoginPage
-          onSignIn={handleSignIn}
-          isLoading={isAuthLoading}
-          error={authError}
-        />
+        <Routes>
+          <Route
+            path="/register"
+            element={
+              <RegisterPage
+                onRegister={handleRegister}
+                onBack={() => navigate('/')}
+                isLoading={isAuthLoading}
+                error={authError}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <LoginPage
+                onSignIn={handleSignIn}
+                onRegister={() => navigate('/register')}
+                isLoading={isAuthLoading}
+                error={authError}
+              />
+            }
+          />
+        </Routes>
       )
     }
 
