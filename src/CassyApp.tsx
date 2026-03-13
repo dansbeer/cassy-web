@@ -16,20 +16,15 @@ import type {
   User as ApiUser,
   Wallet as ApiWallet,
 } from './api/types'
-import { BottomNav } from './components/BottomNav'
-import { HomePage } from './pages/HomePage'
+import { SidebarLayout } from './components/SidebarLayout'
+import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TransactionsPage } from './pages/TransactionsPage'
-import type { Activity, Filter, SpendingCard, Tab } from './types'
-import {
-  formatCompactRupiah,
-  formatRupiah,
-  formatShortDate,
-  formatSignedRupiah,
-} from './utils/format'
+import type { Activity, Filter, Tab } from './types'
+import { formatShortDate, formatSignedRupiah } from './utils/format'
 
 type Session = {
   token: string
@@ -74,7 +69,6 @@ export function CassyApp() {
   const [filter, setFilter] = useState<Filter>('all')
 
   const isSignedIn = session !== null
-  const displayName = user?.full_name || user?.username || session?.username || 'there'
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -99,15 +93,14 @@ export function CassyApp() {
     return activity.type === filter
   })
 
-  const totalBalanceValue = wallets.reduce((sum, wallet) => {
-    const raw = wallet.balance ?? 0
-    const parsed = typeof raw === 'string' ? Number(raw) : raw
-    return sum + (Number.isFinite(parsed) ? parsed : 0)
-  }, 0)
-
-  const totalBalanceLabel = formatRupiah(totalBalanceValue)
-  const balanceDeltaLabel = formatCompactRupiah(report?.net_total ?? 0)
-  const spendingCards = buildSpendingCards(report)
+  const dashboardDummy = {
+    displayName: 'Steve',
+    userEmail: 'steve@example.com',
+    totalBalance: 'Rp. 2.000.000,00',
+    income: 'Rp. 2.000.000,00',
+    expense: 'Rp. 2.000.000,00',
+    savings: 'Rp. 2.000.000,00',
+  }
 
   const handleSignOut = () => {
     localStorage.removeItem(STORAGE_KEY)
@@ -238,36 +231,34 @@ export function CassyApp() {
     }
   }, [isSignedIn, location.pathname, navigate])
 
-  const renderScreen = () => {
-    if (!isSignedIn) {
-      return (
-        <Routes>
-          <Route
-            path="/register"
-            element={
-              <RegisterPage
-                onRegister={handleRegister}
-                onBack={() => navigate('/')}
-                isLoading={isAuthLoading}
-                error={authError}
-              />
-            }
+  const renderAuthScreen = () => (
+    <Routes>
+      <Route
+        path="/register"
+        element={
+          <RegisterPage
+            onRegister={handleRegister}
+            onBack={() => navigate('/')}
+            isLoading={isAuthLoading}
+            error={authError}
           />
-          <Route
-            path="*"
-            element={
-              <LoginPage
-                onSignIn={handleSignIn}
-                onRegister={() => navigate('/register')}
-                isLoading={isAuthLoading}
-                error={authError}
-              />
-            }
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <LoginPage
+            onSignIn={handleSignIn}
+            onRegister={() => navigate('/register')}
+            isLoading={isAuthLoading}
+            error={authError}
           />
-        </Routes>
-      )
-    }
+        }
+      />
+    </Routes>
+  )
 
+  const renderSignedInContent = () => {
     if (activeTab === 'transactions') {
       return (
         <TransactionsPage
@@ -287,51 +278,42 @@ export function CassyApp() {
     }
 
     return (
-      <HomePage
-        displayName={displayName}
-        totalBalance={totalBalanceLabel}
-        balanceDelta={balanceDeltaLabel}
-        activities={activityItems}
-        spendingCards={spendingCards}
-        onSeeAll={() => setActiveTab('transactions')}
+      <DashboardPage
+        displayName={dashboardDummy.displayName}
+        userEmail={dashboardDummy.userEmail}
+        totalBalance={dashboardDummy.totalBalance}
+        income={dashboardDummy.income}
+        expense={dashboardDummy.expense}
+        savings={dashboardDummy.savings}
       />
     )
   }
 
+  if (!isSignedIn) {
+    return (
+      <main className="relative min-h-screen overflow-hidden bg-cassy-bg text-cassy-ink">
+        <div className="absolute left-0 top-0 h-64 w-64 -translate-x-1/3 rounded-full bg-cassy-accent/10 blur-3xl" />
+        <div className="absolute right-0 top-20 h-72 w-72 translate-x-1/3 rounded-full bg-cassy-primary/10 blur-3xl" />
+        <section className="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
+          {renderAuthScreen()}
+        </section>
+      </main>
+    )
+  }
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-cassy-bg text-cassy-ink">
-      <div className="absolute left-0 top-0 h-64 w-64 -translate-x-1/3 rounded-full bg-cassy-accent/10 blur-3xl" />
-      <div className="absolute right-0 top-20 h-72 w-72 translate-x-1/3 rounded-full bg-cassy-primary/10 blur-3xl" />
-
-      <section className="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
-        {isSignedIn ? <BottomNav activeTab={activeTab} onChangeTab={setActiveTab} /> : null}
-        {syncError ? (
-          <div className="px-5 pt-2 text-sm text-[#b14444]">{syncError}</div>
-        ) : null}
-        {isSignedIn && isSyncing ? (
-          <div className="px-5 pt-2 text-xs text-cassy-muted">Syncing data...</div>
-        ) : null}
-        {renderScreen()}
-      </section>
-    </main>
+    <SidebarLayout
+      activeTab={activeTab}
+      onChangeTab={setActiveTab}
+      onSignOut={handleSignOut}
+    >
+      {syncError ? (
+        <div className="px-5 pt-2 text-sm text-[#b14444]">{syncError}</div>
+      ) : null}
+      {isSyncing ? (
+        <div className="px-5 pt-2 text-xs text-cassy-muted">Syncing data...</div>
+      ) : null}
+      {renderSignedInContent()}
+    </SidebarLayout>
   )
-}
-
-function buildSpendingCards(report: ReportSummary | null): SpendingCard[] {
-  const income = report?.income_total ?? 0
-  const expense = report?.expense_total ?? 0
-  const maxValue = Math.max(income, expense, 1)
-
-  return [
-    {
-      label: 'Monthly income',
-      value: formatCompactRupiah(income),
-      width: `${Math.round((income / maxValue) * 100)}%`,
-    },
-    {
-      label: 'Monthly expense',
-      value: formatCompactRupiah(expense),
-      width: `${Math.round((expense / maxValue) * 100)}%`,
-    },
-  ]
 }
