@@ -23,8 +23,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TransactionsPage } from './pages/TransactionsPage'
-import type { Activity, Filter, Tab } from './types'
-import { formatShortDate, formatSignedRupiah } from './utils/format'
+import type { Filter, Tab } from './types'
 
 type Session = {
   token: string
@@ -72,27 +71,6 @@ export function CassyApp() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const activityItems: Activity[] = transactions.map((transaction) => {
-    const amountValue = Number(transaction.amount ?? 0)
-    const subtitlePrefix = transaction.category?.name || 'Category'
-    return {
-      id: transaction.id,
-      title: transaction.description || subtitlePrefix,
-      subtitle: `${subtitlePrefix} · ${formatShortDate(transaction.transaction_date)}`,
-      amount: formatSignedRupiah(amountValue, transaction.type),
-      type: transaction.type,
-      icon: transaction.type === 'income' ? 'in' : 'out',
-    }
-  })
-
-  const filteredActivities = activityItems.filter((activity) => {
-    if (filter === 'all') {
-      return true
-    }
-
-    return activity.type === filter
-  })
-
   const dashboardDummy = {
     displayName: 'Steve',
     userEmail: 'steve@example.com',
@@ -101,6 +79,99 @@ export function CassyApp() {
     expense: 'Rp. 2.000.000,00',
     savings: 'Rp. 2.000.000,00',
   }
+
+  const transactionFallback: ApiTransaction[] = [
+    {
+      id: 'dummy-income-1',
+      amount: '2500000',
+      type: 'income',
+      description: 'Salary payout',
+      transaction_date: '2026-02-01',
+      wallet: { id: 'wallet-1', name: 'Main Wallet' },
+      category: { id: 'cat-income-1', name: 'Salary', type: 'income' },
+    },
+    {
+      id: 'dummy-income-2',
+      amount: '350000',
+      type: 'income',
+      description: 'Project bonus',
+      transaction_date: '2026-02-05',
+      wallet: { id: 'wallet-1', name: 'Main Wallet' },
+      category: { id: 'cat-income-2', name: 'Bonus', type: 'income' },
+    },
+    {
+      id: 'dummy-income-3',
+      amount: '120000',
+      type: 'income',
+      description: 'Dividends',
+      transaction_date: '2026-02-08',
+      wallet: { id: 'wallet-2', name: 'Savings Wallet' },
+      category: { id: 'cat-income-3', name: 'Investments', type: 'income' },
+    },
+    {
+      id: 'dummy-income-4',
+      amount: '450000',
+      type: 'income',
+      description: 'Freelance UI kit',
+      transaction_date: '2026-02-12',
+      wallet: { id: 'wallet-1', name: 'Main Wallet' },
+      category: { id: 'cat-income-4', name: 'Freelance', type: 'income' },
+    },
+    {
+      id: 'dummy-income-5',
+      amount: '98000',
+      type: 'income',
+      description: 'Refund',
+      transaction_date: '2026-02-15',
+      wallet: { id: 'wallet-3', name: 'Cash Wallet' },
+      category: { id: 'cat-income-5', name: 'Refund', type: 'income' },
+    },
+    {
+      id: 'dummy-expense-1',
+      amount: '150000',
+      type: 'expense',
+      description: 'Cafe meetup',
+      transaction_date: '2026-02-02',
+      wallet: { id: 'wallet-1', name: 'Main Wallet' },
+      category: { id: 'cat-expense-1', name: 'Cafe & Restaurants', type: 'expense' },
+    },
+    {
+      id: 'dummy-expense-2',
+      amount: '450000',
+      type: 'expense',
+      description: 'Groceries',
+      transaction_date: '2026-02-06',
+      wallet: { id: 'wallet-1', name: 'Main Wallet' },
+      category: { id: 'cat-expense-2', name: 'Food & Groceries', type: 'expense' },
+    },
+    {
+      id: 'dummy-expense-3',
+      amount: '90000',
+      type: 'expense',
+      description: 'Movie night',
+      transaction_date: '2026-02-09',
+      wallet: { id: 'wallet-3', name: 'Cash Wallet' },
+      category: { id: 'cat-expense-3', name: 'Entertainment', type: 'expense' },
+    },
+    {
+      id: 'dummy-expense-4',
+      amount: '250000',
+      type: 'expense',
+      description: 'Ride hailing',
+      transaction_date: '2026-02-13',
+      wallet: { id: 'wallet-1', name: 'Main Wallet' },
+      category: { id: 'cat-expense-4', name: 'Transportation', type: 'expense' },
+    },
+    {
+      id: 'dummy-expense-5',
+      amount: '320000',
+      type: 'expense',
+      description: 'Monthly subscription',
+      transaction_date: '2026-02-16',
+      wallet: { id: 'wallet-2', name: 'Savings Wallet' },
+      category: { id: 'cat-expense-5', name: 'Subscription', type: 'expense' },
+    },
+  ]
 
   const handleSignOut = () => {
     localStorage.removeItem(STORAGE_KEY)
@@ -262,7 +333,7 @@ export function CassyApp() {
     if (activeTab === 'transactions') {
       return (
         <TransactionsPage
-          activities={filteredActivities}
+          transactions={transactions.length ? transactions : transactionFallback}
           filter={filter}
           onChangeFilter={setFilter}
         />
